@@ -104,7 +104,7 @@
     .social-pill svg, footer svg { width: 16px; height: 16px; flex-shrink: 0; }
 
     .cats {
-      display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px 4px;
       scrollbar-width: none;
     }
     .cats::-webkit-scrollbar { display: none; }
@@ -117,6 +117,17 @@
       background: linear-gradient(135deg, #38bdf8, #22c55e);
       color: #06121d; border-color: transparent;
     }
+    .subchips {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px 14px 10px;
+      scrollbar-width: none;
+    }
+    .subchips::-webkit-scrollbar { display: none; }
+    .subchip {
+      white-space: nowrap; padding: 5px 11px; border-radius: 999px;
+      background: rgba(25,34,52,0.85); border: 1px solid rgba(56,189,248,0.3);
+      color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .subchip.active { background: rgba(56,189,248,0.22); color: var(--neon); border-color: var(--neon); }
 
     .section-head {
       padding: 4px 14px 8px; display: flex; justify-content: space-between; align-items: center;
@@ -179,7 +190,7 @@
     }
     .drawer-item {
       width: 100%; border: none; border-bottom: 1px solid rgba(38,52,77,0.7);
-      background: transparent; color: var(--text); padding: 14px 16px;
+      background: transparent; color: var(--text); padding: 13px 16px;
       text-align: left; font-weight: 700; display: flex; justify-content: space-between;
       align-items: center; cursor: pointer;
     }
@@ -187,6 +198,13 @@
       background: rgba(34,197,94,0.16); color: #86efac;
       border-left: 3px solid var(--accent);
     }
+    .drawer-sub { background: rgba(25,34,52,0.72); border-bottom: 1px solid var(--border); }
+    .drawer-sub button {
+      width: 100%; border: none; background: transparent; color: #cbd5e1;
+      padding: 10px 16px 10px 30px; text-align: left; font-weight: 600; cursor: pointer;
+      display: flex; justify-content: space-between;
+    }
+    .drawer-sub button.active-sub { color: var(--neon); font-weight: 800; }
 
     footer {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
@@ -206,7 +224,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
     }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
@@ -278,6 +296,7 @@
   </section>
 
   <nav class="cats" id="cats"></nav>
+  <div class="subchips" id="subchips" style="display:none;"></div>
 
   <div class="section-head">
     <h2 id="sectionTitle">Todos os itens</h2>
@@ -365,15 +384,27 @@
           <label>TikTok (@ sem barra)</label>
           <input type="text" id="cfgTt" required />
         </div>
+
         <div class="field">
-          <label>Categorias</label>
+          <label>Categorias principais</label>
           <div class="row">
             <input type="text" id="newCatInput" placeholder="Ex.: Nintendo Switch" />
             <button type="button" class="btn btn-ghost btn-sm" id="btnAddCat">Adicionar</button>
           </div>
           <div class="cat-tags" id="cfgCatsList"></div>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnResetCats" style="margin-top:6px;align-self:flex-start;">Restaurar padrão</button>
         </div>
+
+        <div class="field">
+          <label>Subcategorias (Console, Jogos, Acessórios...)</label>
+          <div class="row" style="margin-bottom:6px;">
+            <select id="cfgSubCatSelect"></select>
+            <input type="text" id="newSubInput" placeholder="Ex.: Controles" />
+            <button type="button" class="btn btn-ghost btn-sm" id="btnAddSub">Add</button>
+          </div>
+          <div class="cat-tags" id="cfgSubsList"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetCats" style="margin-top:8px;align-self:flex-start;">Restaurar padrão</button>
+        </div>
+
         <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">Salvar configurações</button>
       </form>
     </div>
@@ -395,15 +426,19 @@
         </div>
         <div class="field">
           <label>Título</label>
-          <input type="text" id="title" placeholder="Ex.: PS4 Slim 1TB + 2 controles" required />
+          <input type="text" id="title" placeholder="Ex.: PS3 Slim 250GB + 2 controles" required />
         </div>
         <div class="field">
           <label>Categoria</label>
           <select id="category"></select>
         </div>
         <div class="field">
+          <label>Tipo / Subcategoria</label>
+          <select id="subcategory"></select>
+        </div>
+        <div class="field">
           <label>Valor</label>
-          <input type="text" id="price" placeholder="Ex.: R$ 1.450" required />
+          <input type="text" id="price" placeholder="Ex.: R$ 850" required />
         </div>
         <div class="field">
           <label>Condições</label>
@@ -436,7 +471,18 @@
       measurementId: "G-9E9W2ZZ3YZ"
     };
 
-    const DEFAULT_CATS = ["PS2", "PS3", "PS4", "PS5", "Xbox 360", "Xbox One", "PC", "Outros"];
+    const DEFAULT_SUBS = ["Console", "Jogos", "Acessórios"];
+    const DEFAULT_TREE = {
+      PS2: [...DEFAULT_SUBS],
+      PS3: [...DEFAULT_SUBS],
+      PS4: [...DEFAULT_SUBS],
+      PS5: [...DEFAULT_SUBS],
+      "Xbox 360": [...DEFAULT_SUBS],
+      "Xbox One": [...DEFAULT_SUBS],
+      PC: ["Setup", "Peças", "Periféricos"],
+      Outros: ["Geral"]
+    };
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -448,10 +494,12 @@
       whatsapp: "5547999799925",
       instagram: "teus_156_",
       tiktok: "teus_156",
-      categories: [...DEFAULT_CATS]
+      categoryTree: structuredClone(DEFAULT_TREE)
     };
-    let draftCfg = { ...storeCfg, categories: [...storeCfg.categories] };
+    let draftCfg = structuredClone(storeCfg);
     let activeCat = "Todos";
+    let activeSub = "";
+    let openDrawerCat = "";
     let searchTerm = "";
     let items = [];
     let currentUser = null;
@@ -459,13 +507,12 @@
     const slideIndex = {};
 
     const catsEl = document.getElementById("cats");
+    const subChipsEl = document.getElementById("subchips");
     const gridEl = document.getElementById("grid");
     const btnAuth = document.getElementById("btnAuth");
     const btnAdd = document.getElementById("btnAdd");
     const btnConfig = document.getElementById("btnConfig");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
-
-    window.addEventListener("error", (e) => console.error("Erro JS:", e.message));
 
     function escapeHtml(s = "") {
       return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -474,6 +521,20 @@
     function cleanHandle(v = "", fallback = "") {
       const t = String(v || fallback).trim().replace(/^@+/, "");
       return t || fallback;
+    }
+
+    function getTree() {
+      const tree = storeCfg.categoryTree;
+      if (tree && typeof tree === "object" && Object.keys(tree).length) return tree;
+      return DEFAULT_TREE;
+    }
+
+    function populatePostSubSelect(catName, selectedSub = "") {
+      const tree = getTree();
+      const subs = Array.isArray(tree[catName]) && tree[catName].length ? tree[catName] : DEFAULT_SUBS;
+      const subSel = document.getElementById("subcategory");
+      subSel.innerHTML = subs.map(s => `<option>${escapeHtml(s)}</option>`).join("");
+      if (subs.includes(selectedSub)) subSel.value = selectedSub;
     }
 
     function applyConfig() {
@@ -503,47 +564,97 @@
       ["linkIgHero", "linkIgFoot"].forEach(id => { document.getElementById(id).href = igUrl; });
       ["linkTtHero", "linkTtFoot"].forEach(id => { document.getElementById(id).href = ttUrl; });
 
-      const catSelect = document.getElementById("category");
-      const prevVal = catSelect.value;
-      const cats = Array.isArray(storeCfg.categories) && storeCfg.categories.length ? storeCfg.categories : DEFAULT_CATS;
-      catSelect.innerHTML = cats.map(c => `<option>${escapeHtml(c)}</option>`).join("");
-      if (cats.includes(prevVal)) catSelect.value = prevVal;
+      const tree = getTree();
+      const cats = Object.keys(tree);
+      const catSel = document.getElementById("category");
+      const prevCat = catSel.value;
+      catSel.innerHTML = cats.map(c => `<option>${escapeHtml(c)}</option>`).join("");
+      const chosenCat = cats.includes(prevCat) ? prevCat : cats[0];
+      catSel.value = chosenCat;
+      populatePostSubSelect(chosenCat, document.getElementById("subcategory").value);
 
       renderCats();
       renderGrid();
     }
 
-    function selectCategory(cat) {
+    document.getElementById("category").onchange = (e) => {
+      populatePostSubSelect(e.target.value);
+    };
+
+    function selectCategory(cat, sub = "") {
       activeCat = cat;
+      activeSub = sub;
       drawerBackdrop.classList.remove("open");
       renderCats();
       renderGrid();
     }
 
     function renderCats() {
-      const cats = ["Todos", ...(storeCfg.categories || DEFAULT_CATS)];
-      if (!cats.includes(activeCat)) activeCat = "Todos";
+      const tree = getTree();
+      const cats = ["Todos", ...Object.keys(tree)];
+      if (!cats.includes(activeCat)) { activeCat = "Todos"; activeSub = ""; }
 
       catsEl.innerHTML = cats.map(c =>
         `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
       ).join("");
       catsEl.querySelectorAll(".chip").forEach(el => {
-        el.onclick = () => selectCategory(el.dataset.cat);
+        el.onclick = () => selectCategory(el.dataset.cat, "");
       });
 
+      if (activeCat !== "Todos" && Array.isArray(tree[activeCat]) && tree[activeCat].length) {
+        const subs = ["Tudo", ...tree[activeCat]];
+        subChipsEl.style.display = "flex";
+        subChipsEl.innerHTML = subs.map(s => {
+          const isAct = (s === "Tudo" && !activeSub) || s === activeSub;
+          return `<button class="subchip ${isAct ? "active" : ""}" data-sub="${escapeHtml(s)}">${escapeHtml(s)}</button>`;
+        }).join("");
+        subChipsEl.querySelectorAll(".subchip").forEach(el => {
+          el.onclick = () => {
+            activeSub = el.dataset.sub === "Tudo" ? "" : el.dataset.sub;
+            renderCats();
+            renderGrid();
+          };
+        });
+      } else {
+        subChipsEl.style.display = "none";
+      }
+
       const drawerList = document.getElementById("drawerList");
-      drawerList.innerHTML = cats.map(c =>
-        `<button class="drawer-item ${c === activeCat ? "active-cat" : ""}" data-cat="${escapeHtml(c)}">
-          <span>${c === "Todos" ? "Todos os itens" : escapeHtml(c)}</span><span>›</span>
-        </button>`
-      ).join("");
-      drawerList.querySelectorAll(".drawer-item").forEach(el => {
-        el.onclick = () => selectCategory(el.dataset.cat);
+      let html = `<button class="drawer-item ${activeCat === "Todos" ? "active-cat" : ""}" data-all="1">
+        <span>Todos os itens</span><span>›</span>
+      </button>`;
+
+      for (const cat of Object.keys(tree)) {
+        const subs = tree[cat] || [];
+        const isOpen = openDrawerCat === cat || activeCat === cat;
+        html += `<button class="drawer-item ${activeCat === cat ? "active-cat" : ""}" data-drawer-cat="${escapeHtml(cat)}">
+          <span>${escapeHtml(cat)}</span><span>${isOpen ? "▾" : "›"}</span>
+        </button>`;
+        if (isOpen) {
+          html += `<div class="drawer-sub">
+            <button class="${activeCat === cat && !activeSub ? "active-sub" : ""}" data-pick-cat="${escapeHtml(cat)}" data-pick-sub="">Tudo de ${escapeHtml(cat)}</button>
+            ${subs.map(s => `<button class="${activeCat === cat && activeSub === s ? "active-sub" : ""}" data-pick-cat="${escapeHtml(cat)}" data-pick-sub="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}
+          </div>`;
+        }
+      }
+      drawerList.innerHTML = html;
+
+      drawerList.querySelector("[data-all]")?.addEventListener("click", () => selectCategory("Todos", ""));
+      drawerList.querySelectorAll("[data-drawer-cat]").forEach(btn => {
+        btn.onclick = () => {
+          const cat = btn.dataset.drawerCat;
+          openDrawerCat = openDrawerCat === cat ? "" : cat;
+          renderCats();
+        };
+      });
+      drawerList.querySelectorAll("[data-pick-cat]").forEach(btn => {
+        btn.onclick = () => selectCategory(btn.dataset.pickCat, btn.dataset.pickSub || "");
       });
     }
 
     function renderGrid(errMsg = "") {
-      document.getElementById("sectionTitle").textContent = activeCat === "Todos" ? "Todos os itens" : activeCat;
+      document.getElementById("sectionTitle").textContent =
+        activeCat === "Todos" ? "Todos os itens" : (activeSub ? `${activeCat} · ${activeSub}` : activeCat);
 
       if (errMsg) {
         gridEl.innerHTML = `<p style="color:#fca5a5;padding:12px;grid-column:1/-1;">Erro: ${escapeHtml(errMsg)}</p>`;
@@ -555,8 +666,9 @@
       const list = items.filter(it => {
         if (!currentUser && it.paused) return false;
         const matchCat = activeCat === "Todos" || it.category === activeCat;
-        const blob = `${it.title || ""} ${it.category || ""} ${it.condition || ""} ${it.description || ""}`.toLowerCase();
-        return matchCat && (!qText || blob.includes(qText));
+        const matchSub = !activeSub || it.subcategory === activeSub;
+        const blob = `${it.title || ""} ${it.category || ""} ${it.subcategory || ""} ${it.condition || ""} ${it.description || ""}`.toLowerCase();
+        return matchCat && matchSub && (!qText || blob.includes(qText));
       });
 
       document.getElementById("countLabel").textContent = `${list.length} ${list.length === 1 ? "anúncio" : "anúncios"}`;
@@ -571,6 +683,7 @@
         const photos = Array.isArray(it.photos) && it.photos.length ? it.photos : [];
         const idx = slideIndex[it.id] || 0;
         const safeIdx = photos.length ? idx % photos.length : 0;
+        const tagLabel = [it.category || "Outros", it.subcategory].filter(Boolean).join(" · ");
         const waMsg = encodeURIComponent(`Olá! Vi no teus bot (${storeCfg.location || "Camboriú - SC"}): ${it.title} (${it.price})`);
         const waUrl = `https://wa.me/${wa}?text=${waMsg}`;
 
@@ -581,7 +694,7 @@
                 ? `<img src="${photos[safeIdx]}" alt="${escapeHtml(it.title)}" />`
                 : `<div style="height:100%;display:grid;place-items:center;color:var(--muted);font-size:0.8rem;">Sem foto</div>`
               }
-              <span class="badge">${escapeHtml(it.category || "Outros")}${it.paused ? " • Pausado" : ""}</span>
+              <span class="badge">${escapeHtml(tagLabel)}${it.paused ? " • Pausado" : ""}</span>
               ${photos.length > 1 ? `
                 <div class="carousel-nav">
                   <button onclick="window.__slide('${it.id}', -1, ${photos.length})">‹</button>
@@ -642,34 +755,71 @@
       document.getElementById("thumbs").innerHTML = draftPhotos.map(src => `<img src="${src}" alt="" />`).join("");
     }
 
-    function renderCfgCats() {
-      const box = document.getElementById("cfgCatsList");
-      box.innerHTML = draftCfg.categories.map((c, i) => `
+    function renderCfgTreeEditors() {
+      const cats = Object.keys(draftCfg.categoryTree);
+      document.getElementById("cfgCatsList").innerHTML = cats.map(c => `
         <span class="cat-tag">
           ${escapeHtml(c)}
-          <button type="button" onclick="window.__removeCfgCat(${i})">×</button>
+          <button type="button" onclick="window.__delCfgCat('${escapeHtml(c)}')">×</button>
+        </span>
+      `).join("");
+
+      const subSel = document.getElementById("cfgSubCatSelect");
+      const prev = subSel.value;
+      subSel.innerHTML = cats.map(c => `<option>${escapeHtml(c)}</option>`).join("");
+      const activeTarget = cats.includes(prev) ? prev : cats[0];
+      subSel.value = activeTarget;
+
+      const subs = draftCfg.categoryTree[activeTarget] || [];
+      document.getElementById("cfgSubsList").innerHTML = subs.map((s, i) => `
+        <span class="cat-tag">
+          ${escapeHtml(s)}
+          <button type="button" onclick="window.__delCfgSub(${i})">×</button>
         </span>
       `).join("");
     }
 
-    window.__removeCfgCat = (i) => {
-      if (draftCfg.categories.length <= 1) return alert("Mantenha ao menos 1 categoria.");
-      draftCfg.categories.splice(i, 1);
-      renderCfgCats();
+    window.__delCfgCat = (cat) => {
+      const keys = Object.keys(draftCfg.categoryTree);
+      if (keys.length <= 1) return alert("Mantenha ao menos 1 categoria.");
+      delete draftCfg.categoryTree[cat];
+      renderCfgTreeEditors();
     };
+
+    window.__delCfgSub = (idx) => {
+      const target = document.getElementById("cfgSubCatSelect").value;
+      const arr = draftCfg.categoryTree[target] || [];
+      if (arr.length <= 1) return alert("Mantenha ao menos 1 subcategoria.");
+      arr.splice(idx, 1);
+      renderCfgTreeEditors();
+    };
+
+    document.getElementById("cfgSubCatSelect").onchange = renderCfgTreeEditors;
 
     document.getElementById("btnAddCat").onclick = () => {
       const inp = document.getElementById("newCatInput");
       const name = inp.value.trim();
       if (!name) return;
-      if (!draftCfg.categories.includes(name)) draftCfg.categories.push(name);
+      if (!draftCfg.categoryTree[name]) draftCfg.categoryTree[name] = [...DEFAULT_SUBS];
       inp.value = "";
-      renderCfgCats();
+      document.getElementById("cfgSubCatSelect").value = name;
+      renderCfgTreeEditors();
+    };
+
+    document.getElementById("btnAddSub").onclick = () => {
+      const target = document.getElementById("cfgSubCatSelect").value;
+      const inp = document.getElementById("newSubInput");
+      const sub = inp.value.trim();
+      if (!target || !sub) return;
+      draftCfg.categoryTree[target] = draftCfg.categoryTree[target] || [];
+      if (!draftCfg.categoryTree[target].includes(sub)) draftCfg.categoryTree[target].push(sub);
+      inp.value = "";
+      renderCfgTreeEditors();
     };
 
     document.getElementById("btnResetCats").onclick = () => {
-      draftCfg.categories = [...DEFAULT_CATS];
-      renderCfgCats();
+      draftCfg.categoryTree = structuredClone(DEFAULT_TREE);
+      renderCfgTreeEditors();
     };
 
     document.getElementById("brandInput").onchange = async (e) => {
@@ -680,14 +830,14 @@
     };
 
     btnConfig.onclick = () => {
-      draftCfg = { ...storeCfg, categories: [...(storeCfg.categories || DEFAULT_CATS)] };
+      draftCfg = structuredClone(storeCfg);
       document.getElementById("cfgSub").value = draftCfg.subtitle || "";
       document.getElementById("cfgLoc").value = draftCfg.location || "";
       document.getElementById("cfgWa").value = draftCfg.whatsapp || "";
       document.getElementById("cfgIg").value = draftCfg.instagram || "";
       document.getElementById("cfgTt").value = draftCfg.tiktok || "";
       document.getElementById("brandPreview").innerHTML = draftCfg.logo ? `<img src="${draftCfg.logo}" alt="Logo" />` : "";
-      renderCfgCats();
+      renderCfgTreeEditors();
       document.getElementById("configModal").classList.add("open");
     };
 
@@ -701,7 +851,7 @@
         whatsapp: document.getElementById("cfgWa").value.replace(/\D/g, ""),
         instagram: cleanHandle(document.getElementById("cfgIg").value, "teus_156_"),
         tiktok: cleanHandle(document.getElementById("cfgTt").value, "teus_156"),
-        categories: draftCfg.categories.length ? draftCfg.categories : [...DEFAULT_CATS],
+        categoryTree: draftCfg.categoryTree,
         updatedAt: serverTimestamp()
       };
       try {
@@ -752,6 +902,9 @@
       document.getElementById("postModalTitle").textContent = "Novo anúncio";
       document.getElementById("editId").value = "";
       document.getElementById("postForm").reset();
+      const firstCat = Object.keys(getTree())[0] || "Outros";
+      document.getElementById("category").value = firstCat;
+      populatePostSubSelect(firstCat);
       draftPhotos = [];
       renderThumbs();
       document.getElementById("postModal").classList.add("open");
@@ -760,10 +913,13 @@
     window.__edit = (id) => {
       const it = items.find(x => x.id === id);
       if (!it) return;
+      const firstCat = Object.keys(getTree())[0] || "Outros";
+      const cat = it.category || firstCat;
       document.getElementById("postModalTitle").textContent = "Editar anúncio";
       document.getElementById("editId").value = it.id;
       document.getElementById("title").value = it.title || "";
-      document.getElementById("category").value = it.category || (storeCfg.categories?.[0] || "Outros");
+      document.getElementById("category").value = cat;
+      populatePostSubSelect(cat, it.subcategory || "");
       document.getElementById("price").value = it.price || "";
       document.getElementById("condition").value = it.condition || "";
       document.getElementById("description").value = it.description || "";
@@ -780,6 +936,7 @@
       const payload = {
         title: document.getElementById("title").value.trim(),
         category: document.getElementById("category").value,
+        subcategory: document.getElementById("subcategory").value,
         price: document.getElementById("price").value.trim(),
         condition: document.getElementById("condition").value.trim(),
         description: document.getElementById("description").value.trim(),

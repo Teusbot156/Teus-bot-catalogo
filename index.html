@@ -236,10 +236,15 @@
     }
 
     function escapeHtml(s = "") {
-      return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    function renderGrid() {
+    function renderGrid(errMsg = "") {
+      if (errMsg) {
+        gridEl.innerHTML = `<p style="color:#fca5a5;padding:16px;">Erro ao carregar catálogo: ${escapeHtml(errMsg)}</p>`;
+        return;
+      }
+
       const list = items.filter(it => {
         if (!currentUser && it.paused) return false;
         return activeCat === "Todos" || it.category === activeCat;
@@ -369,4 +374,84 @@
       document.getElementById("postModalTitle").textContent = "Editar anúncio";
       document.getElementById("editId").value = it.id;
       document.getElementById("title").value = it.title || "";
-      document.getElementById("category").value = it.category
+      document.getElementById("category").value = it.category || "Outros";
+      document.getElementById("price").value = it.price || "";
+      document.getElementById("condition").value = it.condition || "";
+      document.getElementById("description").value = it.description || "";
+      draftPhotos = Array.isArray(it.photos) ? [...it.photos] : [];
+      renderThumbs();
+      document.getElementById("postModal").classList.add("open");
+    };
+
+    document.getElementById("postForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return alert("Faça login como admin primeiro.");
+      const btn = document.getElementById("btnPublish");
+      btn.disabled = true;
+
+      const payload = {
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        price: document.getElementById("price").value.trim(),
+        condition: document.getElementById("condition").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        photos: draftPhotos.slice(0, 3),
+        updatedAt: serverTimestamp()
+      };
+
+      const editId = document.getElementById("editId").value;
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "items", editId), payload);
+        } else {
+          await addDoc(collection(db, "items"), { ...payload, paused: false, createdAt: serverTimestamp() });
+        }
+        closeModals();
+      } catch (err) {
+        alert("Erro ao salvar: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.__togglePause = async (id, paused) => {
+      try {
+        await updateDoc(doc(db, "items", id), { paused });
+      } catch (err) {
+        alert("Erro ao atualizar status: " + err.message);
+      }
+    };
+
+    window.__remove = async (id) => {
+      if (!confirm("Excluir este anúncio?")) return;
+      try {
+        await deleteDoc(doc(db, "items", id));
+      } catch (err) {
+        alert("Erro ao excluir: " + err.message);
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      btnAuth.textContent = user ? "Sair" : "Admin";
+      btnAdd.style.display = user ? "inline-flex" : "none";
+      renderGrid();
+    });
+
+    renderCats();
+    renderGrid();
+
+    const q = query(collection(db, "items"), orderBy("createdAt", "desc"));
+    onSnapshot(
+      q,
+      (snap) => {
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderGrid();
+      },
+      (err) => {
+        renderGrid(err.message);
+      }
+    );
+  </script>
+</body>
+</html>

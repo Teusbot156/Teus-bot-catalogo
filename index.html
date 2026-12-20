@@ -6,123 +6,290 @@
   <title>teus ᵇᵒᵗ — Catálogo</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --card-2: #20242e;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
+      --bg: #0c0f14;
+      --surface: #141922;
+      --surface-2: #1c222e;
+      --text: #f4f6fa;
+      --muted: #9aa4b6;
       --accent: #22c55e;
+      --accent-2: #3b82f6;
       --danger: #ef4444;
-      --border: #2c3240;
+      --border: #2a3242;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 92px; }
+
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(15,17,21,0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border); padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(12,15,20,0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand sup { font-size: 0.65rem; color: var(--accent); margin-left: 2px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .left-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 999px; object-fit: cover;
+      background: var(--surface-2); border: 2px solid var(--accent);
+      display: grid; place-items: center; font-weight: 800; color: var(--accent); flex-shrink: 0;
+    }
+    .brand { font-size: 1.08rem; font-weight: 800; white-space: nowrap; }
+    .brand sup { font-size: 0.62rem; color: var(--accent); margin-left: 2px; }
+
+    .search-row { display: flex; gap: 8px; align-items: center; }
+    .search-wrap {
+      flex: 1; display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px;
+    }
+    .search-wrap input {
+      width: 100%; background: transparent; border: none; color: var(--text);
+      padding: 9px 0; font-size: 0.92rem; outline: none;
+    }
+
     .btn {
-      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700;
-      cursor: pointer; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 9px 12px; font-weight: 700;
+      cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
     }
     .btn-primary { background: var(--accent); color: #07130b; }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-    .btn-sm { padding: 7px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    .hero {
+      margin: 12px 14px 6px; padding: 14px; border-radius: 18px;
+      background: linear-gradient(135deg, #152238 0%, #141922 55%, #0f291c 100%);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;
+    }
+    .hero-top { display: flex; align-items: center; gap: 12px; }
+    .hero-avatar {
+      width: 64px; height: 64px; border-radius: 16px; object-fit: cover;
+      background: var(--surface); border: 1px solid var(--border);
+      display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .hero-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .hero-sub { margin: 3px 0 0; font-size: 0.88rem; color: #dbeafe; }
+    .pill-loc {
+      align-self: flex-start; font-size: 0.78rem; font-weight: 700;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .social-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .social-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 700;
+      color: var(--text); background: rgba(12,15,20,0.65); border: 1px solid var(--border);
+      text-decoration: none;
+    }
+    .social-pill svg, footer svg { width: 16px; height: 16px; flex-shrink: 0; }
 
     .cats {
-      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px;
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
       scrollbar-width: none;
     }
     .cats::-webkit-scrollbar { display: none; }
     .chip {
       white-space: nowrap; padding: 8px 13px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
     }
     .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
+    .section-head {
+      padding: 4px 14px 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .section-head h2 { margin: 0; font-size: 1rem; }
+    .section-head span { font-size: 0.8rem; color: var(--muted); }
+
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 14px; padding: 4px 16px 24px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px; padding: 0 14px 20px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     }
     .item {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       overflow: hidden; display: flex; flex-direction: column;
     }
     .item.paused { opacity: 0.65; }
-    .carousel { position: relative; aspect-ratio: 4/3; background: var(--card-2); overflow: hidden; }
+    .carousel { position: relative; aspect-ratio: 4/3; background: var(--surface-2); }
     .carousel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.75);
+      color: #fff; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    }
     .carousel-nav {
-      position: absolute; inset: auto 8px 8px 8px; display: flex;
-      justify-content: space-between; pointer-events: none;
+      position: absolute; inset: auto 6px 6px 6px; display: flex; justify-content: space-between;
+      pointer-events: none;
     }
     .carousel-nav button {
-      pointer-events: auto; background: rgba(0,0,0,0.65); color: #fff;
-      border: none; border-radius: 999px; width: 30px; height: 30px; cursor: pointer;
+      pointer-events: auto; width: 26px; height: 26px; border-radius: 999px;
+      border: none; background: rgba(0,0,0,0.7); color: #fff; cursor: pointer;
     }
-    .badge {
-      position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.72);
-      color: #fff; font-size: 0.75rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    .body { padding: 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .price { font-size: 1rem; font-weight: 800; color: var(--accent); }
+    .title { font-size: 0.92rem; font-weight: 700; line-height: 1.25; }
+    .cond { font-size: 0.76rem; color: #cbd5e1; }
+    .desc {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.32;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .body { padding: 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
-    .price { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
-    .title { font-weight: 700; font-size: 1rem; }
-    .cond { font-size: 0.82rem; color: #cbd5e1; }
-    .desc { font-size: 0.86rem; color: var(--muted); line-height: 1.38; white-space: pre-line; }
-    .actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .actions .btn-primary { flex: 1; justify-content: center; text-decoration: none; }
+    .actions { margin-top: auto; padding-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions .btn-primary { flex: 1; justify-content: center; }
+
+    /* Drawer de categorias estilo loja */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; z-index: 45;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 84%; max-width: 340px; height: 100%; background: #f8fafc; color: #0f172a;
+      display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .drawer-top {
+      background: var(--surface); color: var(--text); padding: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-item {
+      width: 100%; border: none; border-bottom: 1px solid #e2e8f0; background: #fff;
+      color: #0f172a; padding: 14px 16px; text-align: left; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .drawer-item.active-cat { background: #dcfce7; color: #14532d; }
+    .drawer-sub { background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+    .drawer-sub button {
+      width: 100%; border: none; background: transparent; color: #1e293b;
+      padding: 12px 16px 12px 28px; text-align: left; font-weight: 600; cursor: pointer;
+    }
 
     footer {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(15,17,21,0.95); border-top: 1px solid var(--border);
-      padding: 10px 16px; display: flex; justify-content: space-around; gap: 8px; font-size: 0.86rem;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: rgba(12,15,20,0.96); border-top: 1px solid var(--border);
+      padding: 9px 12px; display: flex; justify-content: space-around; gap: 6px;
     }
-    footer a { color: var(--text); text-decoration: none; font-weight: 600; }
+    footer a {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: var(--text); text-decoration: none; font-size: 0.78rem; font-weight: 700;
+    }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
     }
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-    .field label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+    .field label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
     .field input, .field select, .field textarea {
-      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.95rem; width: 100%;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; width: 100%;
     }
-    .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .thumbs img { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .hint { font-size: 0.78rem; color: var(--muted); }
+    .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hint { font-size: 0.76rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">teus <sup>ᵇᵒᵗ</sup></div>
-    <div style="display:flex;gap:8px;">
-      <button id="btnAdd" class="btn btn-primary btn-sm" style="display:none;">+ Anunciar</button>
-      <button id="btnAuth" class="btn btn-ghost btn-sm">Admin</button>
+    <div class="top-bar">
+      <div class="left-brand">
+        <button id="btnMenu" class="btn btn-ghost btn-sm" aria-label="Menu">☰</button>
+        <div id="headerAvatar" class="avatar">TB</div>
+        <div class="brand">teus <sup>ᵇᵒᵗ</sup></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="btnBrand" class="btn btn-ghost btn-sm" style="display:none;">Foto/Logo</button>
+        <button id="btnAdd" class="btn btn-primary btn-sm" style="display:none;">+ Anunciar</button>
+        <button id="btnAuth" class="btn btn-ghost btn-sm">Admin</button>
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input id="searchInput" type="search" placeholder="Buscar console, controle, PC..." />
+      </div>
     </div>
   </header>
 
+  <section class="hero">
+    <div class="hero-top">
+      <div id="heroAvatar" class="hero-avatar">TB</div>
+      <div>
+        <h1 class="hero-title">teus ᵇᵒᵗ</h1>
+        <p class="hero-sub">Negócio cara a cara, envio a combinar</p>
+      </div>
+    </div>
+    <div class="pill-loc">📍 Camboriú — SC</div>
+    <div class="social-row">
+      <a class="social-pill" href="https://wa.me/5547999799925" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.1 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5Zm-8.5 17a9 9 0 0 1-4.6-1.3l-.3-.2-3.1.8.8-3-.2-.3A9 9 0 1 1 12 20.5Z"/></svg>
+        WhatsApp
+      </a>
+      <a class="social-pill" href="https://instagram.com/teus_156_" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm6-1.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg>
+        Instagram · @teus_156_
+      </a>
+      <a class="social-pill" href="https://tiktok.com/@teus_156" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 0 20 7.4V11a7.8 7.8 0 0 1-3.4-.8v5.5a5.7 5.7 0 1 1-5.7-5.7c.4 0 .8 0 1.2.1v3.7a2.1 2.1 0 1 0 1.1 1.8V2h3.4Z"/></svg>
+        TikTok · @teus_156
+      </a>
+    </div>
+  </section>
+
   <nav class="cats" id="cats"></nav>
+
+  <div class="section-head">
+    <h2 id="sectionTitle">Todos os itens</h2>
+    <span id="countLabel">0 anúncios</span>
+  </div>
+
   <main class="grid" id="grid"></main>
 
+  <!-- Drawer de Categorias -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-top">
+        <strong>Categorias</strong>
+        <button id="btnCloseDrawer" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <button class="drawer-item" data-cat="Todos">Todos os itens <span>›</span></button>
+      <button class="drawer-item" data-toggle="ps">PlayStation <span>▾</span></button>
+      <div class="drawer-sub" id="sub-ps" style="display:none;">
+        <button data-cat="PS2">PS2</button>
+        <button data-cat="PS3">PS3</button>
+        <button data-cat="PS4">PS4</button>
+        <button data-cat="PS5">PS5</button>
+      </div>
+      <button class="drawer-item" data-toggle="xb">Xbox <span>▾</span></button>
+      <div class="drawer-sub" id="sub-xb" style="display:none;">
+        <button data-cat="Xbox 360">Xbox 360</button>
+        <button data-cat="Xbox One">Xbox One</button>
+      </div>
+      <button class="drawer-item" data-cat="PC">PC &amp; Hardware <span>›</span></button>
+      <button class="drawer-item" data-cat="Outros">Outros <span>›</span></button>
+    </aside>
+  </div>
+
   <footer>
-    <a href="https://wa.me/5547999799925" target="_blank" rel="noopener">WhatsApp</a>
-    <a href="https://instagram.com/teus_156_" target="_blank" rel="noopener">@teus_156_</a>
-    <a href="https://tiktok.com/@teus_156" target="_blank" rel="noopener">@teus_156</a>
+    <a href="https://wa.me/5547999799925" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 3.1 16.8L2 22l5.3-1.4A11 11 0 1 0 20.5 3.5Z"/></svg>
+      WhatsApp
+    </a>
+    <a href="https://instagram.com/teus_156_" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+      Instagram
+    </a>
+    <a href="https://tiktok.com/@teus_156" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 0 20 7.4V11a7.8 7.8 0 0 1-3.4-.8v5.5a5.7 5.7 0 1 1-5.7-5.7v3.8a2.1 2.1 0 1 0 1.1 1.8V2h3.4Z"/></svg>
+      TikTok
+    </a>
   </footer>
 
+  <!-- Modal Login -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal">
       <div class="row" style="margin-bottom:12px;">
@@ -143,6 +310,26 @@
     </div>
   </div>
 
+  <!-- Modal Foto/Logo -->
+  <div class="modal-backdrop" id="brandModal">
+    <div class="modal">
+      <div class="row" style="margin-bottom:12px;">
+        <strong>Foto ou logo do teus ᵇᵒᵗ</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModals()">Fechar</button>
+      </div>
+      <form id="brandForm">
+        <div class="field">
+          <label>Escolher imagem da galeria</label>
+          <input type="file" id="brandInput" accept="image/*" />
+          <span class="hint">Compactada automaticamente no celular.</span>
+          <div class="thumbs" id="brandPreview"></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">Salvar logo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Anúncio -->
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="row" style="margin-bottom:12px;">
@@ -154,7 +341,6 @@
         <div class="field">
           <label>Fotos da galeria (até 3)</label>
           <input type="file" id="photoInput" accept="image/*" multiple />
-          <span class="hint">Compactação automática no celular para caber no plano gratuito.</span>
           <div class="thumbs" id="thumbs"></div>
         </div>
         <div class="field">
@@ -164,11 +350,12 @@
         <div class="field">
           <label>Categoria</label>
           <select id="category">
-            <option>Xbox 360</option>
-            <option>Xbox One</option>
             <option>PS2</option>
             <option>PS3</option>
             <option>PS4</option>
+            <option>PS5</option>
+            <option>Xbox 360</option>
+            <option>Xbox One</option>
             <option>PC</option>
             <option>Outros</option>
           </select>
@@ -179,11 +366,11 @@
         </div>
         <div class="field">
           <label>Condições</label>
-          <input type="text" id="condition" placeholder="Ex.: Seminovo, lacre intacto, aceito troca" required />
+          <input type="text" id="condition" placeholder="Ex.: Seminovo, teste na hora" required />
         </div>
         <div class="field">
           <label>Descrição</label>
-          <textarea id="description" rows="3" placeholder="Detalhes, cabos inclusos, testes..."></textarea>
+          <textarea id="description" rows="3" placeholder="Detalhes, cabos inclusos..."></textarea>
         </div>
         <button class="btn btn-primary" style="width:100%;justify-content:center;" id="btnPublish" type="submit">Publicar</button>
       </form>
@@ -194,7 +381,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc,
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -212,17 +399,38 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const CATEGORIES = ["Todos", "Xbox 360", "Xbox One", "PS2", "PS3", "PS4", "PC", "Outros"];
+    const CATEGORIES = ["Todos", "PS2", "PS3", "PS4", "PS5", "Xbox 360", "Xbox One", "PC", "Outros"];
     let activeCat = "Todos";
+    let searchTerm = "";
     let items = [];
     let currentUser = null;
     let draftPhotos = [];
+    let draftLogo = "";
+    let storeLogo = "";
     const slideIndex = {};
 
     const catsEl = document.getElementById("cats");
     const gridEl = document.getElementById("grid");
     const btnAuth = document.getElementById("btnAuth");
     const btnAdd = document.getElementById("btnAdd");
+    const btnBrand = document.getElementById("btnBrand");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function escapeHtml(s = "") {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function applyLogo() {
+      const hEl = document.getElementById("headerAvatar");
+      const rEl = document.getElementById("heroAvatar");
+      if (storeLogo) {
+        hEl.innerHTML = `<img src="${storeLogo}" alt="Logo" class="avatar" style="border:none;width:100%;height:100%;" />`;
+        rEl.innerHTML = `<img src="${storeLogo}" alt="Logo" class="hero-avatar" style="border:none;width:100%;height:100%;" />`;
+      } else {
+        hEl.textContent = "TB";
+        rEl.textContent = "TB";
+      }
+    }
 
     function renderCats() {
       catsEl.innerHTML = CATEGORIES.map(c =>
@@ -231,25 +439,32 @@
       catsEl.querySelectorAll(".chip").forEach(el => {
         el.onclick = () => { activeCat = el.dataset.cat; renderCats(); renderGrid(); };
       });
-    }
-
-    function escapeHtml(s = "") {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      document.querySelectorAll(".drawer-item[data-cat], .drawer-sub button[data-cat]").forEach(el => {
+        el.classList.toggle("active-cat", el.dataset.cat === activeCat);
+      });
     }
 
     function renderGrid(errMsg = "") {
+      document.getElementById("sectionTitle").textContent = activeCat === "Todos" ? "Todos os itens" : activeCat;
+
       if (errMsg) {
-        gridEl.innerHTML = `<p style="color:#fca5a5;padding:16px;">Erro ao carregar catálogo: ${escapeHtml(errMsg)}</p>`;
+        gridEl.innerHTML = `<p style="color:#fca5a5;padding:12px;grid-column:1/-1;">Erro: ${escapeHtml(errMsg)}</p>`;
+        document.getElementById("countLabel").textContent = "0 anúncios";
         return;
       }
 
+      const qText = searchTerm.trim().toLowerCase();
       const list = items.filter(it => {
         if (!currentUser && it.paused) return false;
-        return activeCat === "Todos" || it.category === activeCat;
+        const matchCat = activeCat === "Todos" || it.category === activeCat;
+        const blob = `${it.title || ""} ${it.category || ""} ${it.condition || ""} ${it.description || ""}`.toLowerCase();
+        return matchCat && (!qText || blob.includes(qText));
       });
 
+      document.getElementById("countLabel").textContent = `${list.length} ${list.length === 1 ? "anúncio" : "anúncios"}`;
+
       if (!list.length) {
-        gridEl.innerHTML = `<p style="color:var(--muted);padding:16px;">Nenhum anúncio por aqui ainda.</p>`;
+        gridEl.innerHTML = `<p style="color:var(--muted);padding:12px;grid-column:1/-1;">Nenhum anúncio por aqui ainda.</p>`;
         return;
       }
 
@@ -257,7 +472,7 @@
         const photos = Array.isArray(it.photos) && it.photos.length ? it.photos : [];
         const idx = slideIndex[it.id] || 0;
         const safeIdx = photos.length ? idx % photos.length : 0;
-        const waMsg = encodeURIComponent(`Olá! Tenho interesse no anúncio: ${it.title} (${it.price})`);
+        const waMsg = encodeURIComponent(`Olá! Vi no teus bot (Camboriú - SC): ${it.title} (${it.price})`);
         const waUrl = `https://wa.me/5547999799925?text=${waMsg}`;
 
         return `
@@ -265,13 +480,13 @@
             <div class="carousel">
               ${photos.length
                 ? `<img src="${photos[safeIdx]}" alt="${escapeHtml(it.title)}" />`
-                : `<div style="height:100%;display:grid;place-items:center;color:var(--muted);">Sem foto</div>`
+                : `<div style="height:100%;display:grid;place-items:center;color:var(--muted);font-size:0.8rem;">Sem foto</div>`
               }
               <span class="badge">${escapeHtml(it.category || "Outros")}${it.paused ? " • Pausado" : ""}</span>
               ${photos.length > 1 ? `
                 <div class="carousel-nav">
-                  <button onclick="window.__slide('${it.id}', -1,${photos.length})">‹</button>
-                  <button onclick="window.__slide('${it.id}', 1,${photos.length})">›</button>
+                  <button onclick="window.__slide('${it.id}', -1, ${photos.length})">‹</button>
+                  <button onclick="window.__slide('${it.id}', 1, ${photos.length})">›</button>
                 </div>` : ""}
             </div>
             <div class="body">
@@ -280,7 +495,7 @@
               <div class="cond">${escapeHtml(it.condition || "")}</div>
               ${it.description ? `<div class="desc">${escapeHtml(it.description)}</div>` : ""}
               <div class="actions">
-                <a class="btn btn-primary btn-sm" href="${waUrl}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+                <a class="btn btn-primary btn-sm" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
                 ${currentUser ? `
                   <button class="btn btn-ghost btn-sm" onclick="window.__edit('${it.id}')">Editar</button>
                   <button class="btn btn-ghost btn-sm" onclick="window.__togglePause('${it.id}', ${!it.paused})">${it.paused ? "Ativar" : "Pausar"}</button>
@@ -298,8 +513,8 @@
       renderGrid();
     };
 
-    async function compressFiles(fileList) {
-      const files = Array.from(fileList).slice(0, 3);
+    async function compressFiles(fileList, maxCount = 3, maxW = 720, quality = 0.62) {
+      const files = Array.from(fileList).slice(0, maxCount);
       const out = [];
       for (const file of files) {
         const dataUrl = await new Promise((res, rej) => {
@@ -314,13 +529,12 @@
           im.onerror = rej;
           im.src = dataUrl;
         });
-        const maxW = 720;
         const scale = Math.min(1, maxW / img.width);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        out.push(canvas.toDataURL("image/jpeg", 0.62));
+        out.push(canvas.toDataURL("image/jpeg", quality));
       }
       return out;
     }
@@ -331,20 +545,62 @@
 
     document.getElementById("photoInput").onchange = async (e) => {
       if (!e.target.files?.length) return;
-      draftPhotos = await compressFiles(e.target.files);
+      draftPhotos = await compressFiles(e.target.files, 3, 720, 0.62);
       renderThumbs();
     };
+
+    document.getElementById("brandInput").onchange = async (e) => {
+      if (!e.target.files?.length) return;
+      const [img] = await compressFiles(e.target.files, 1, 320, 0.72);
+      draftLogo = img || "";
+      document.getElementById("brandPreview").innerHTML = draftLogo ? `<img src="${draftLogo}" alt="Logo" />` : "";
+    };
+
+    document.getElementById("brandForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return alert("Faça login como admin.");
+      try {
+        await setDoc(doc(db, "config", "store"), { logo: draftLogo, updatedAt: serverTimestamp() }, { merge: true });
+        storeLogo = draftLogo;
+        applyLogo();
+        closeModals();
+      } catch (err) {
+        alert("Erro ao salvar logo: " + err.message);
+      }
+    };
+
+    document.getElementById("searchInput").oninput = (e) => {
+      searchTerm = e.target.value;
+      renderGrid();
+    };
+
+    document.getElementById("btnMenu").onclick = () => drawerBackdrop.classList.add("open");
+    document.getElementById("btnCloseDrawer").onclick = () => drawerBackdrop.classList.remove("open");
+    drawerBackdrop.onclick = (e) => { if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open"); };
+
+    document.querySelectorAll(".drawer-item[data-toggle]").forEach(btn => {
+      btn.onclick = () => {
+        const sub = document.getElementById("sub-" + btn.dataset.toggle);
+        sub.style.display = sub.style.display === "none" ? "block" : "none";
+      };
+    });
+
+    document.querySelectorAll("[data-cat]").forEach(el => {
+      el.addEventListener("click", () => {
+        activeCat = el.dataset.cat;
+        drawerBackdrop.classList.remove("open");
+        renderCats();
+        renderGrid();
+      });
+    });
 
     window.closeModals = () => {
       document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
     };
 
     btnAuth.onclick = async () => {
-      if (currentUser) {
-        await signOut(auth);
-      } else {
-        document.getElementById("loginModal").classList.add("open");
-      }
+      if (currentUser) await signOut(auth);
+      else document.getElementById("loginModal").classList.add("open");
     };
 
     document.getElementById("loginForm").onsubmit = async (e) => {
@@ -355,6 +611,12 @@
       } catch (err) {
         alert("Falha no login: " + err.message);
       }
+    };
+
+    btnBrand.onclick = () => {
+      draftLogo = storeLogo;
+      document.getElementById("brandPreview").innerHTML = draftLogo ? `<img src="${draftLogo}" alt="Logo" />` : "";
+      document.getElementById("brandModal").classList.add("open");
     };
 
     btnAdd.onclick = () => {
@@ -383,10 +645,9 @@
 
     document.getElementById("postForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!currentUser) return alert("Faça login como admin primeiro.");
+      if (!currentUser) return alert("Faça login como admin.");
       const btn = document.getElementById("btnPublish");
       btn.disabled = true;
-
       const payload = {
         title: document.getElementById("title").value.trim(),
         category: document.getElementById("category").value,
@@ -396,14 +657,10 @@
         photos: draftPhotos.slice(0, 3),
         updatedAt: serverTimestamp()
       };
-
       const editId = document.getElementById("editId").value;
       try {
-        if (editId) {
-          await updateDoc(doc(db, "items", editId), payload);
-        } else {
-          await addDoc(collection(db, "items"), { ...payload, paused: false, createdAt: serverTimestamp() });
-        }
+        if (editId) await updateDoc(doc(db, "items", editId), payload);
+        else await addDoc(collection(db, "items"), { ...payload, paused: false, createdAt: serverTimestamp() });
         closeModals();
       } catch (err) {
         alert("Erro ao salvar: " + err.message);
@@ -413,42 +670,41 @@
     };
 
     window.__togglePause = async (id, paused) => {
-      try {
-        await updateDoc(doc(db, "items", id), { paused });
-      } catch (err) {
-        alert("Erro ao atualizar status: " + err.message);
-      }
+      try { await updateDoc(doc(db, "items", id), { paused }); }
+      catch (err) { alert("Erro: " + err.message); }
     };
 
     window.__remove = async (id) => {
       if (!confirm("Excluir este anúncio?")) return;
-      try {
-        await deleteDoc(doc(db, "items", id));
-      } catch (err) {
-        alert("Erro ao excluir: " + err.message);
-      }
+      try { await deleteDoc(doc(db, "items", id)); }
+      catch (err) { alert("Erro: " + err.message); }
     };
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       btnAuth.textContent = user ? "Sair" : "Admin";
       btnAdd.style.display = user ? "inline-flex" : "none";
+      btnBrand.style.display = user ? "inline-flex" : "none";
       renderGrid();
     });
 
     renderCats();
     renderGrid();
 
-    const q = query(collection(db, "items"), orderBy("createdAt", "desc"));
+    onSnapshot(doc(db, "config", "store"), (snap) => {
+      if (snap.exists() && snap.data().logo) {
+        storeLogo = snap.data().logo;
+        applyLogo();
+      }
+    });
+
     onSnapshot(
-      q,
+      query(collection(db, "items"), orderBy("createdAt", "desc")),
       (snap) => {
         items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderGrid();
       },
-      (err) => {
-        renderGrid(err.message);
-      }
+      (err) => renderGrid(err.message)
     );
   </script>
 </body>

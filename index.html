@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>teus ᵇᵒᵗ — Catálogo</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #20242e;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --border: #2c3240;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15,17,21,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand sup { font-size: 0.65rem; color: var(--accent); margin-left: 2px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700;
+      cursor: pointer; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #07130b; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-sm { padding: 7px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    .cats {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 8px 13px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px; padding: 4px 16px 24px;
+    }
+    .item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .item.paused { opacity: 0.65; }
+    .carousel { position: relative; aspect-ratio: 4/3; background: var(--card-2); overflow: hidden; }
+    .carousel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .carousel-nav {
+      position: absolute; inset: auto 8px 8px 8px; display: flex;
+      justify-content: space-between; pointer-events: none;
+    }
+    .carousel-nav button {
+      pointer-events: auto; background: rgba(0,0,0,0.65); color: #fff;
+      border: none; border-radius: 999px; width: 30px; height: 30px; cursor: pointer;
+    }
+    .badge {
+      position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.72);
+      color: #fff; font-size: 0.75rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    }
+    .body { padding: 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .price { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    .title { font-weight: 700; font-size: 1rem; }
+    .cond { font-size: 0.82rem; color: #cbd5e1; }
+    .desc { font-size: 0.86rem; color: var(--muted); line-height: 1.38; white-space: pre-line; }
+    .actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions .btn-primary { flex: 1; justify-content: center; text-decoration: none; }
+
+    footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(15,17,21,0.95); border-top: 1px solid var(--border);
+      padding: 10px 16px; display: flex; justify-content: space-around; gap: 8px; font-size: 0.86rem;
+    }
+    footer a { color: var(--text); text-decoration: none; font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .field input, .field select, .field textarea {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.95rem; width: 100%;
+    }
+    .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .thumbs img { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">teus <sup>ᵇᵒᵗ</sup></div>
+    <div style="display:flex;gap:8px;">
+      <button id="btnAdd" class="btn btn-primary btn-sm" style="display:none;">+ Anunciar</button>
+      <button id="btnAuth" class="btn btn-ghost btn-sm">Admin</button>
+    </div>
+  </header>
+
+  <nav class="cats" id="cats"></nav>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <a href="https://wa.me/5547999799925" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="https://instagram.com/teus_156_" target="_blank" rel="noopener">@teus_156_</a>
+    <a href="https://tiktok.com/@teus_156" target="_blank" rel="noopener">@teus_156</a>
+  </footer>
+
+  <!-- Modal Login -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <div class="row" style="margin-bottom:12px;">
+        <strong>Entrar no painel</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModals()">Fechar</button>
+      </div>
+      <form id="loginForm">
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" id="loginEmail" value="inaciomateus65@gmail.com" required />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="loginPass" required />
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Anúncio (Estilo Marketplace) -->
+  <div class="modal-backdrop" id="postModal">
+    <div class="modal">
+      <div class="row" style="margin-bottom:12px;">
+        <strong id="postModalTitle">Novo anúncio</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModals()">Fechar</button>
+      </div>
+      <form id="postForm">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label>Fotos da galeria (até 3)</label>
+          <input type="file" id="photoInput" accept="image/*" multiple />
+          <span class="hint">Compactação automática no celular para caber no plano gratuito.</span>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+        <div class="field">
+          <label>Título</label>
+          <input type="text" id="title" placeholder="Ex.: PS4 Slim 1TB + 2 controles" required />
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <select id="category">
+            <option>Xbox 360</option>
+            <option>Xbox One</option>
+            <option>PS2</option>
+            <option>PS3</option>
+            <option>PS4</option>
+            <option>PC</option>
+            <option>Outros</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Valor</label>
+          <input type="text" id="price" placeholder="Ex.: R$ 1.450" required />
+        </div>
+        <div class="field">
+          <label>Condições</label>
+          <input type="text" id="condition" placeholder="Ex.: Seminovo, lacre intacto, aceito troca" required />
+        </div>
+        <div class="field">
+          <label>Descrição</label>
+          <textarea id="description" rows="3" placeholder="Detalhes, cabos inclusos, testes..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" id="btnPublish" type="submit">Publicar</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAkzXbUds7T4laSVzLauLLUzl5lhVO1cGA",
+      authDomain: "teus-bot.firebaseapp.com",
+      projectId: "teus-bot",
+      storageBucket: "teus-bot.firebasestorage.app",
+      messagingSenderId: "485152294879",
+      appId: "1:485152294879:web:c328e90a3e4107b354266a",
+      measurementId: "G-9E9W2ZZ3YZ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const CATEGORIES = ["Todos", "Xbox 360", "Xbox One", "PS2", "PS3", "PS4", "PC", "Outros"];
+    let activeCat = "Todos";
+    let items = [];
+    let currentUser = null;
+    let draftPhotos = [];
+    const slideIndex = {};
+
+    const catsEl = document.getElementById("cats");
+    const gridEl = document.getElementById("grid");
+    const btnAuth = document.getElementById("btnAuth");
+    const btnAdd = document.getElementById("btnAdd");
+
+    function renderCats() {
+      catsEl.innerHTML = CATEGORIES.map(c =>
+        `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      catsEl.querySelectorAll(".chip").forEach(el => {
+        el.onclick = () => { activeCat = el.dataset.cat; renderCats(); renderGrid(); };
+      });
+    }
+
+    function escapeHtml(s = "") {
+      return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderGrid() {
+      const list = items.filter(it => {
+        if (!currentUser && it.paused) return false;
+        return activeCat === "Todos" || it.category === activeCat;
+      });
+
+      if (!list.length) {
+        gridEl.innerHTML = `<p style="color:var(--muted);padding:16px;">Nenhum anúncio por aqui ainda.</p>`;
+        return;
+      }
+
+      gridEl.innerHTML = list.map(it => {
+        const photos = Array.isArray(it.photos) && it.photos.length ? it.photos : [];
+        const idx = slideIndex[it.id] || 0;
+        const safeIdx = photos.length ? idx % photos.length : 0;
+        const waMsg = encodeURIComponent(`Olá! Tenho interesse no anúncio: ${it.title} (${it.price})`);
+        const waUrl = `https://wa.me/5547999799925?text=${waMsg}`;
+
+        return `
+          <article class="item ${it.paused ? "paused" : ""}">
+            <div class="carousel">
+              ${photos.length
+                ? `<img src="${photos[safeIdx]}" alt="${escapeHtml(it.title)}" />`
+                : `<div style="height:100%;display:grid;place-items:center;color:var(--muted);">Sem foto</div>`
+              }
+              <span class="badge">${escapeHtml(it.category || "Outros")}${it.paused ? " • Pausado" : ""}</span>
+              ${photos.length > 1 ? `
+                <div class="carousel-nav">
+                  <button onclick="window.__slide('${it.id}', -1,${photos.length})">‹</button>
+                  <button onclick="window.__slide('${it.id}', 1,${photos.length})">›</button>
+                </div>` : ""}
+            </div>
+            <div class="body">
+              <div class="price">${escapeHtml(it.price)}</div>
+              <div class="title">${escapeHtml(it.title)}</div>
+              <div class="cond">${escapeHtml(it.condition || "")}</div>
+              ${it.description ? `<div class="desc">${escapeHtml(it.description)}</div>` : ""}
+              <div class="actions">
+                <a class="btn btn-primary btn-sm" href="${waUrl}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+                ${currentUser ? `
+                  <button class="btn btn-ghost btn-sm" onclick="window.__edit('${it.id}')">Editar</button>
+                  <button class="btn btn-ghost btn-sm" onclick="window.__togglePause('${it.id}', ${!it.paused})">${it.paused ? "Ativar" : "Pausar"}</button>
+                  <button class="btn btn-danger btn-sm" onclick="window.__remove('${it.id}')">Excluir</button>
+                ` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.__slide = (id, delta, total) => {
+      slideIndex[id] = ((slideIndex[id] || 0) + delta + total) % total;
+      renderGrid();
+    };
+
+    async function compressFiles(fileList) {
+      const files = Array.from(fileList).slice(0, 3);
+      const out = [];
+      for (const file of files) {
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        const img = await new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = rej;
+          im.src = dataUrl;
+        });
+        const maxW = 720;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        out.push(canvas.toDataURL("image/jpeg", 0.62));
+      }
+      return out;
+    }
+
+    function renderThumbs() {
+      document.getElementById("thumbs").innerHTML = draftPhotos.map(src => `<img src="${src}" alt="" />`).join("");
+    }
+
+    document.getElementById("photoInput").onchange = async (e) => {
+      if (!e.target.files?.length) return;
+      draftPhotos = await compressFiles(e.target.files);
+      renderThumbs();
+    };
+
+    window.closeModals = () => {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    };
+
+    btnAuth.onclick = async () => {
+      if (currentUser) {
+        await signOut(auth);
+      } else {
+        document.getElementById("loginModal").classList.add("open");
+      }
+    };
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPass.value);
+        closeModals();
+      } catch (err) {
+        alert("Falha no login: " + err.message);
+      }
+    };
+
+    btnAdd.onclick = () => {
+      document.getElementById("postModalTitle").textContent = "Novo anúncio";
+      document.getElementById("editId").value = "";
+      document.getElementById("postForm").reset();
+      draftPhotos = [];
+      renderThumbs();
+      document.getElementById("postModal").classList.add("open");
+    };
+
+    window.__edit = (id) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      document.getElementById("postModalTitle").textContent = "Editar anúncio";
+      document.getElementById("editId").value = it.id;
+      document.getElementById("title").value = it.title || "";
+      document.getElementById("category").value = it.category

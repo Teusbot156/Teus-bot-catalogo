@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
   <title>teus ᵇᵒᵗ — Catálogo</title>
   <style>
     :root {
@@ -245,7 +246,6 @@
       border: none; background: transparent; color: #fca5a5; font-weight: 800; cursor: pointer; padding: 0;
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .hint { font-size: 0.76rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -259,7 +259,7 @@
       <div style="display:flex;gap:6px;">
         <button id="btnConfig" class="btn btn-ghost btn-sm" style="display:none;">Config</button>
         <button id="btnAdd" class="btn btn-primary btn-sm" style="display:none;">+ Anunciar</button>
-        <button id="btnAuth" class="btn btn-ghost btn-sm">Admin</button>
+        <button id="btnAuth" class="btn btn-ghost btn-sm" style="display:none;">Admin</button>
       </div>
     </div>
     <div class="search-row">
@@ -330,7 +330,6 @@
     </a>
   </footer>
 
-  <!-- Modal Login -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal">
       <div class="row" style="margin-bottom:12px;">
@@ -340,18 +339,17 @@
       <form id="loginForm">
         <div class="field">
           <label>E-mail</label>
-          <input type="email" id="loginEmail" value="inaciomateus65@gmail.com" required />
+          <input type="email" id="loginEmail" placeholder="E-mail do admin" autocomplete="username" required />
         </div>
         <div class="field">
           <label>Senha</label>
-          <input type="password" id="loginPass" required />
+          <input type="password" id="loginPass" autocomplete="current-password" required />
         </div>
         <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">Entrar</button>
       </form>
     </div>
   </div>
 
-  <!-- Modal Config Admin -->
   <div class="modal-backdrop" id="configModal">
     <div class="modal">
       <div class="row" style="margin-bottom:12px;">
@@ -410,7 +408,6 @@
     </div>
   </div>
 
-  <!-- Modal Anúncio -->
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="row" style="margin-bottom:12px;">
@@ -487,6 +484,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const adminParam = new URLSearchParams(location.search).get("admin") === "1";
     let storeCfg = {
       logo: "",
       subtitle: "Negócio cara a cara, envio a combinar",
@@ -535,6 +533,14 @@
       const subSel = document.getElementById("subcategory");
       subSel.innerHTML = subs.map(s => `<option>${escapeHtml(s)}</option>`).join("");
       if (subs.includes(selectedSub)) subSel.value = selectedSub;
+    }
+
+    function syncAdminButtons() {
+      const showAdminAccess = Boolean(currentUser) || adminParam;
+      btnAuth.style.display = showAdminAccess ? "inline-flex" : "none";
+      btnAuth.textContent = currentUser ? "Sair" : "Admin";
+      btnAdd.style.display = currentUser ? "inline-flex" : "none";
+      btnConfig.style.display = currentUser ? "inline-flex" : "none";
     }
 
     function applyConfig() {
@@ -968,12 +974,11 @@
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      btnAuth.textContent = user ? "Sair" : "Admin";
-      btnAdd.style.display = user ? "inline-flex" : "none";
-      btnConfig.style.display = user ? "inline-flex" : "none";
+      syncAdminButtons();
       renderGrid();
     });
 
+    syncAdminButtons();
     applyConfig();
 
     onSnapshot(doc(db, "config", "store"), (snap) => {
